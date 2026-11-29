@@ -22,3 +22,16 @@ Hardware/.venv/
 /Assets/Resources/Conversation/LocalApiKey.txt
 /Assets/Resources/Conversation/LocalApiKey.txt.meta
 .vibelab/
+
+# Android Gradle export
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+unityLibrary/.cxx/
+**/.cxx/
+

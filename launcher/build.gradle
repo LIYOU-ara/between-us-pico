@@ -1,0 +1,87 @@
+def resolvedNdkPath = System.getenv("ANDROID_NDK_ROOT") ?: System.getenv("ANDROID_NDK_HOME")
+if (!resolvedNdkPath) {
+    def androidSdkRoot = System.getenv("ANDROID_SDK_ROOT") ?: System.getenv("ANDROID_HOME")
+    if (androidSdkRoot) {
+        def sdkNdkPath = new File(androidSdkRoot, "ndk/27.2.12479018")
+        if (sdkNdkPath.isDirectory()) resolvedNdkPath = sdkNdkPath.absolutePath
+    }
+}
+apply plugin: 'com.android.application'
+apply from: '../shared/common.gradle'
+
+dependencies {
+    implementation project(':unityLibrary')
+}
+
+android {
+    namespace "com.prototype.pico.conversation"
+    if (resolvedNdkPath) ndkPath resolvedNdkPath
+    ndkVersion "27.2.12479018"
+    compileSdk 36
+    buildToolsVersion "36.0.0"
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        applicationId "com.prototype.pico.conversation"
+        versionName "1.1"
+        minSdk 29
+        targetSdk 36
+        versionCode 2
+
+        ndk {
+            abiFilters "arm64-v8a"
+            debugSymbolLevel "none"
+        }
+    }
+
+    lint {
+        abortOnError false
+    }
+
+    androidResources {
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~"
+        noCompress = ['.unity3d', '.ress', '.resource', '.obb', '.bundle', '.unityexp'] + unityStreamingAssets.tokenize(', ')
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig signingConfigs.debug
+        }
+
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    bundle {
+        language {
+            enableSplit false
+        }
+
+        density {
+            enableSplit false
+        }
+
+        abi {
+            enableSplit true
+        }
+
+        texture {
+            enableSplit true
+        }
+    }
+}

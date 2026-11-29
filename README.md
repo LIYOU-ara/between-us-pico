@@ -35,3 +35,7 @@ Key 只保留在本次应用进程内，不写入项目或存档；退出应用�
 代码目标设备为 PICO 4 Ultra，设备提示为 OS 5.15+。这不是跨设备兼容承诺；PICO OS 6、Space Pro 和其他设备尚未由本发布副本确认。当前使用 PXR 沉浸式 MR 与透视背景，未声明已完成 Unity Spatial 或系统多窗口适配。
 
 本副本已做静态场景、配置及运行时设置入口检查，尚未执行云构建、安装或头显验收。原生键盘、手柄射线、注视确认、相机权限和云服务连通性需在目标设备验证。
+
+## VibeLab Android Gradle build
+
+The Android Gradle export is also at the repository root so VibeLab's Linux runner can invoke `gradle assembleRelease` directly. The original Unity project remains available alongside it. CI expects JDK 17, Android SDK 36, NDK 27.2.12479018, Android Gradle Plugin 8.9.1, and Gradle 8.11.1. The ARM64 IL2CPP library is precompiled at `unityLibrary/src/main/jniLibs/arm64-v8a/libil2cpp.so`; no API key is included. A local `assembleRelease` build succeeds. Re-run VibeLab's remote package validation after updating the repository; headset runtime validation is separate.
