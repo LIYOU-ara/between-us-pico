@@ -5,7 +5,7 @@
 ## 项目与构建
 
 - Unity：`6000.6.4f1`；PICO Integration：`3.4.0`。
-- 显示名称：`Between Us`；版本：`1.0`；Android versionCode：`1`。
+- 显示名称：`Between Us`；版本：`1.1`；Android versionCode：`2`。
 - 包名：`com.prototype.pico.conversation`。
 - Android：ARM64、IL2CPP、OpenGLES3，最低 API 29，目标 API 自动选择。
 - 唯一启用的入口场景：`Assets/Prototype/PicoConversation.unity`。标准云构建使用此场景，无需运行场景生成工具。

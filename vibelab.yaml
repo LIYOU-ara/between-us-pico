@@ -14,12 +14,12 @@ app:
     - ../assets/between-us-intro-01-2560x1440.png
   videos: []
 version:
-  name: "1.0"
+  name: "1.1"
   notes: |-
-    首次参赛版本：面对面交流 MR 原型，提供轮次转写、可能解读、回复建议和会话总结。API Key 改为运行时输入、仅进程内保留，不随源码或 APK 预置；面部裁剪云上传单独同意。请自备可用的智谱 API Key。本次配置界面的头显交互和新版本完整构建仍待验收。
+    比赛迭代版：新增三种 AI Agent 风格选择（倾听者、澄清者、轻松派），只调整回复表达方式，不改变事实边界；保留轮次转写、可能解读、建议和总结。API Key 运行时输入且仅进程内保留；面部裁剪上传单独征得同意。头显交互与完整构建需在设备上复验。
 build:
   repo_url: 'https://github.com/LIYOU-ara/between-us-pico'
-  repo_visibility: private
+  repo_visibility: public
   tech_stack: unity
   ai_tool: Codex
   ai_model: GPT-6

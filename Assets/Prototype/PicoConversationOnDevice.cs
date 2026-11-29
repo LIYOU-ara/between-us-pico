@@ -35,6 +35,10 @@ public class PicoConversationOnDevice : MonoBehaviour {
  [Serializable] class GlassDiagnostic {public string mode;public int frame,sample_width;public float acquisition_age_ms;public Vector4 panel_uv;}
  sealed class Request {public string path,method,contentType;public Dictionary<string,string> headers;public byte[] body,response;public string responseType="application/json; charset=utf-8";public int code=200;public ManualResetEvent done=new ManualResetEvent(false);public bool expired;}
  public PicoLocalFace localFace;
+ public enum AgentStyle { ReflectiveListener, ClearQuestioner, PlayfulReframer }
+ [NonSerialized] public AgentStyle selectedAgent = AgentStyle.ReflectiveListener;
+ public string SelectedAgentLabel => selectedAgent==AgentStyle.ReflectiveListener?"倾听者":selectedAgent==AgentStyle.ClearQuestioner?"澄清者":"轻松派";
+ public void SelectAgent(AgentStyle style) { if (CanConfigureCredentials) selectedAgent=style; }
  public State state=new State();
  readonly List<Turn> turns=new List<Turn>();readonly ConcurrentQueue<Request> incoming=new ConcurrentQueue<Request>();
   const string DefaultTextModel="glm-4.6",DefaultVisionModel="glm-4.6v-flashx";
@@ -195,7 +199,8 @@ public class PicoConversationOnDevice : MonoBehaviour {
   input+=state.visual_observed?"\n本轮单帧可见面部动作："+state.facial_observation+"\n面部信息限制："+state.visual_uncertainty:"\n本轮没有可判读的面部信息。";
   if(state.visual_observed&&state.emotion_hypothesis!="难判断")input+="\n表情可能给人的情绪印象（未确认）："+state.emotion_hypothesis;
   input+="\n语言解读以实际台词为依据。面部动作与情绪印象只提供有限语境，不能把可能的印象当作真实感受，更不能据此推断恶意、隐藏动机或人格。";
-  string payload=ChatPayload(textModel,Resources.Load<TextAsset>("Conversation/RoundPrompt").text,Quote(input));
+  string prompt=Resources.Load<TextAsset>("Conversation/RoundPrompt").text+"\n\n当前 AI Agent 风格（仅调整表达方式，不改变证据标准）："+AgentInstruction();
+  string payload=ChatPayload(textModel,prompt,Quote(input));
   yield return SendCloud(ChatUrl,Encoding.UTF8.GetBytes(payload),"application/json",(response,e)=>{
    error=e;if(e==null){try{var cloud=JsonUtility.FromJson<ProviderBody>(response);result=JsonUtility.FromJson<RoundResult>(CleanJson(cloud.choices[0].message.content));error=LanguageFieldsError(result);if(error!=null)error="语言字段 "+error;}catch{error="分析返回格式异常";}}
   });
@@ -207,6 +212,13 @@ public class PicoConversationOnDevice : MonoBehaviour {
   // fabricate, overwrite or erase a successful visual observation.
   Debug.Log("PICO_CONVERSATION_ROUND_OK visual="+state.visual_observed+" elapsed_ms="+state.analysis_ms);
   if(state.ending)StartCoroutine(FinalSummary());else Phase(ConversationRules.NextPhase("B"),"轮到 A：参考建议，或按自己的想法回应。");
+ }
+ string AgentInstruction(){
+  switch(selectedAgent){
+   case AgentStyle.ClearQuestioner:return "澄清者：优先区分对方明确说出的事实与使用者的推测；给出简短、开放、非指责的澄清问题。保留不确定性，不替对方下结论。";
+   case AgentStyle.PlayfulReframer:return "轻松派：在情境合适时用温和比喻或轻微幽默降低表达压力；涉及受伤、冲突或严肃边界时不要开玩笑。建议仍须尊重双方，不把玩笑当作事实。";
+   default:return "倾听者：使用温和、接纳的语气，帮助使用者说清自己的感受和需要；不要声称知道对方真实想法，不把认同感受误作确认推测。";
+  }
  }
  bool ValidItem(SummaryItem item){if(item==null||!Safe(item.text,130)||item.evidence_ids==null||item.evidence_ids.Length==0||item.evidence_ids.Length>6)return false;return ConversationRules.ValidEvidence(item.evidence_ids,turns.FindAll(t=>t.speaker=="B").ConvertAll(t=>t.id).ToArray());}
  IEnumerator FinalSummary(){
