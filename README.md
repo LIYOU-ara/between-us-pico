@@ -12,7 +12,7 @@
 
 ## 首次运行与操作
 
-应用不内置 API Key。首次运行打开 API 设置，输入自己的智谱 API Key 后点击“应用（仅本次）”。密钥只显示掩码；系统键盘不可用时，可在 Windows 上运行本仓库的 `Configure-Pico-Conversation.cmd`，通过 USB 和头显显示的六位配对码录入。电脑需自行安装 Android Platform Tools 并将 ADB 加入 PATH；辅助工具不会保存 Key。
+应用不内置 API Key。首次启动会自动打开头显中的 API 设置：选中“API Key”，用 PICO 系统键盘的安全输入框输入完整的智谱 Key（`ID.Secret`），点键盘“完成”，再选“应用（仅本次）”。输入内容只显示掩码；Key 只保存在本次应用进程内，退出应用后需要重新输入，也不会写入仓库或 APK。之后可在头显里凝视并点击“API 设置 · Y”，或按控制器 Y 键重新打开设置。若在头显里输入不方便，可在 Windows 电脑连接 USB 后运行本仓库的 `Configure-Pico-Conversation.cmd`，输入头显显示的六位配对码和 Key；电脑需安装 Android Platform Tools 并将 ADB 加入 PATH，辅助工具不会保存 Key。
 
 | 操作 | 按键 |
 | --- | --- |

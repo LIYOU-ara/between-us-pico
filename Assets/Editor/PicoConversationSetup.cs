@@ -4,15 +4,32 @@ using System.Security.Cryptography;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.Android;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 public static class PicoConversationSetup {
  const string ScenePath="Assets/Prototype/PicoConversation.unity";
  const string CredentialMode="runtime-session-only";
+ static void ApplyAndroidIcons() {
+  var target=NamedBuildTarget.Android;
+  var app=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/BetweenUs/Branding/BetweenUs-AppIcon.png");
+  var foreground=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/BetweenUs/Branding/BetweenUs-Adaptive-Foreground.png");
+  var background=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/BetweenUs/Branding/BetweenUs-Adaptive-Background.png");
+  if(app==null||foreground==null||background==null)throw new InvalidOperationException("Between Us Android app icon assets are missing");
+  foreach(var kind in new[]{AndroidPlatformIconKind.Legacy,AndroidPlatformIconKind.Round}){
+   var icons=PlayerSettings.GetPlatformIcons(target,kind);
+   foreach(var icon in icons)icon.SetTexture(app,0);
+   PlayerSettings.SetPlatformIcons(target,kind,icons);
+  }
+  var adaptive=PlayerSettings.GetPlatformIcons(target,AndroidPlatformIconKind.Adaptive);
+  foreach(var icon in adaptive)icon.SetTextures(foreground,background);
+  PlayerSettings.SetPlatformIcons(target,AndroidPlatformIconKind.Adaptive,adaptive);
+ }
  [Serializable] sealed class CredentialBuild {public string sha256,credential_mode,built_utc;public long bytes;}
  [MenuItem("Prototype/Create PICO language role-play")]
  public static void Create() {
   PicoSpeechSetup.Create();
+  ApplyAndroidIcons();
   if(EditorBuildSettings.TryGetConfigObject("Unity.XR.PXR.Settings",out Unity.XR.PXR.PXR_Settings stereoSettings)){stereoSettings.stereoRenderingModeAndroid=Unity.XR.PXR.PXR_Settings.StereoRenderingModeAndroid.MultiPass;EditorUtility.SetDirty(stereoSettings);}
   PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,"com.prototype.pico.conversation");PlayerSettings.productName="PicoConversation";
   var old=UnityEngine.Object.FindFirstObjectByType<PicoSpeechCapture>();var origin=old.gameObject;
